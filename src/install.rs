@@ -47,8 +47,13 @@ pub fn install(
 fn extract(archive: &Path, dest: &Path) -> Result<Vec<String>> {
     let file = fs::File::open(archive).with_context(|| format!("opening {}", archive.display()))?;
     let mut zip = ZipArchive::new(file).with_context(|| format!("reading {}", archive.display()))?;
-    let folders: BTreeSet<String> = zip
+    let entries: Vec<String> = zip
         .file_names()
+        .map(|entry| entry.map(|name| name.into_owned()))
+        .collect::<Result<_, _>>()
+        .with_context(|| format!("listing {}", archive.display()))?;
+    let folders: BTreeSet<String> = entries
+        .iter()
         .filter_map(|entry| entry.split_once('/').map(|(top, _)| top.to_string()))
         .filter(|top| is_folder_name(top))
         .collect();
