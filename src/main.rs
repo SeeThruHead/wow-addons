@@ -15,6 +15,7 @@ use std::process::ExitCode;
 #[derive(Parser)]
 #[command(
     name = "wow-addons",
+    version,
     about = "Install and update WoW addons from CurseForge and GitHub releases"
 )]
 struct Cli {
